@@ -1,0 +1,37 @@
+from order import Order
+
+class Coffee:
+    all = []
+
+    def __init__(self, name):
+        self.name = name
+        Coffee.all.append(self)
+        
+    @property
+    def name(self):
+        return self._name
+    
+    @name.setter
+    def name(self, name):
+        if isinstance(name, str) and len(name) >= 3:
+            self._name = name
+        else:
+            raise ValueError("Name must be a string of at least three characters")
+        
+    def orders(self):
+        return [order for order in Order.all if order.coffee == self]
+
+    def customers(self):
+        return list({order.customer for order in self.orders()})
+
+    def num_orders(self):
+        return len(self.orders())
+
+    def average_price(self):
+        orders = self.orders()
+        if not orders:
+            return 0
+        return round(sum(order.price for order in orders) / len(orders), 2)
+    
+    def create_order(self, customer, price):
+        return Order(customer, self, price)
